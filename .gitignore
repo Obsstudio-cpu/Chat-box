@@ -1,0 +1,7 @@
+node_modules/
+.env
+task_part_*.png
+
+# Ignore all markdown docs except README.md
+*.md
+!README.md

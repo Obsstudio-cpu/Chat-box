@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Chat</title>
+    <style>
+      body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 12px; }
+      h1 { font-size: 20px; }
+      #log { border: 1px solid #ccc; padding: 10px; height: 320px; overflow-y: auto; background: #fafafa; margin-bottom: 10px; }
+      .msg { margin: 6px 0; white-space: pre-wrap; }
+      .you { color: #1a56db; }
+      .bot { color: #0b6b3a; }
+      .err { color: #b91c1c; }
+      form { display: flex; gap: 6px; }
+      input { flex: 1; padding: 8px; font-size: 14px; }
+      button { padding: 8px 14px; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>Simple Chat</h1>
+    <p style="color:#555">Type a message and check your server terminal to see the request, tokens, and response logs.</p>
+    <div id="log"></div>
+    <form id="f">
+      <input id="m" placeholder="Say hello..." autocomplete="off" required />
+      <button>Send</button>
+    </form>
+
+    <script>
+      const log = document.getElementById('log');
+      const form = document.getElementById('f');
+      const input = document.getElementById('m');
+
+      function add(cls, who, text) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + cls;
+        div.textContent = who + ': ' + text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+        input.value = '';
+        add('you', 'You', message);
+        try {
+          const res = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message }),
+          });
+          const data = await res.json();
+          if (!res.ok) add('err', 'Error', data.error || ('status ' + res.status));
+          else add('bot', 'Bot', data.response);
+        } catch (err) {
+          add('err', 'Error', err.message);
+        }
+      });
+    </script>
+  </body>
+</html>
